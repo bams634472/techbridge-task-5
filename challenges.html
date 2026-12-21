@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge Hub | TechBridge</title>
+  <meta name="description" content="Explore practical Data Analytics and Web Development challenges. Filter by track and difficulty, and open any challenge to see what it involves.">
+  <link rel="icon" href="images/techbridge-logo.png" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ============ HEADER / NAVIGATION (same as other pages) ============ -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand" aria-label="TechBridge home">
+        <img src="images/techbridge-logo.png" alt="TechBridge logo" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-name">TechBridge</span>
+          <span class="brand-sub">by Baselink Services Limited</span>
+        </span>
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+      <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
+        <span></span>
+      </label>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="programs.html">Programs</a></li>
+          <li><a href="tasks.html">Internship Tasks</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="challenges.html" class="active" aria-current="page">Challenges</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="#apply" class="btn btn-primary btn-sm">Apply Now</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ PAGE HERO / INTRODUCTION ============ -->
+    <section class="page-hero tasks-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="index.html">Home</a></li>
+            <li aria-current="page">Challenge Hub</li>
+          </ol>
+        </nav>
+
+        <p class="eyebrow eyebrow-light">TechBridge Challenge Hub</p>
+        <h1>What kind of challenges will you <span class="highlight">actually work on?</span></h1>
+        <p class="lead">
+          Explore practical challenges designed to help TechBridge interns apply their skills and
+          gain real-world experience. Browse the two tracks, filter by difficulty, and open any
+          challenge to see what it involves and what you would produce.
+        </p>
+
+        <ul class="journey-facts" aria-label="Challenge Hub at a glance">
+          <li><strong>2</strong><span>tracks</span></li>
+          <li><strong id="stat-total">8</strong><span>sample challenges</span></li>
+          <li><strong>3</strong><span>difficulty levels</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CHALLENGE HUB ============ -->
+    <section class="section section-alt" id="hub">
+      <div class="container">
+
+        <div class="section-head">
+          <p class="eyebrow">Browse challenges</p>
+          <h2>Find a challenge that fits you</h2>
+          <p>These are example challenges that show the kind of practical work you can expect. Use the filters to narrow them down, then press “View Challenge”.</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="ch-controls">
+          <div class="ch-search">
+            <label for="search" class="ch-label">Search by name</label>
+            <input type="search" id="search" placeholder="e.g. dashboard, form, sales" autocomplete="off">
+          </div>
+
+          <div class="ch-filter">
+            <p class="ch-label" id="track-label">Track</p>
+            <div class="chip-row" role="group" aria-labelledby="track-label" data-group="track">
+              <button type="button" class="ch-chip" data-value="all" aria-pressed="true">All</button>
+              <button type="button" class="ch-chip chip-track-data" data-value="data" aria-pressed="false">Data Analytics</button>
+              <button type="button" class="ch-chip chip-track-web" data-value="web" aria-pressed="false">Web Development</button>
+            </div>
+          </div>
+
+          <div class="ch-filter">
+            <p class="ch-label" id="difficulty-label">Difficulty</p>
+            <div class="chip-row" role="group" aria-labelledby="difficulty-label" data-group="difficulty">
+              <button type="button" class="ch-chip" data-value="all" aria-pressed="true">All</button>
+              <button type="button" class="ch-chip" data-value="Beginner" aria-pressed="false">Beginner</button>
+              <button type="button" class="ch-chip" data-value="Intermediate" aria-pressed="false">Intermediate</button>
+              <button type="button" class="ch-chip" data-value="Advanced" aria-pressed="false">Advanced</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ch-status">
+          <p id="result-count" role="status" aria-live="polite">Showing 8 of 8 challenges</p>
+          <button type="button" class="reset-btn" id="reset-filters" hidden>Reset filters</button>
+        </div>
+
+        <!-- Challenge cards (filled by JavaScript) -->
+        <div class="ch-grid" id="challenge-grid"></div>
+
+        <!-- Shown when no challenge matches -->
+        <div class="ch-empty" id="no-results" hidden>
+          <h3>No challenges found</h3>
+          <p>Nothing matches those filters. Try a different track or difficulty, or clear your search.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-reset">Reset filters</button>
+        </div>
+
+        <noscript><p class="noscript-note">Please turn on JavaScript to browse and filter the challenges.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ APPLY CTA ============ -->
+    <section id="apply" class="section cta-section cta-after-alt">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <p class="eyebrow eyebrow-light">Ready for real practice?</p>
+            <h2>Turn challenges into experience.</h2>
+            <p>Apply for the TechBridge 30-Day Practical Internship. Participants who complete it successfully and perform well may receive a recommendation letter.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="https://forms.gle/8EbdSy5ttGfLZfjv5" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+              Apply for TechBridge Internship
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <a href="roadmap.html" class="btn btn-ghost">See the internship roadmap</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ CHALLENGE DETAILS (modal) ============ -->
+  <dialog class="ch-modal" id="challenge-modal" aria-labelledby="modal-title">
+    <div class="modal-inner">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close challenge details">&times;</button>
+
+      <div class="modal-top">
+        <span class="track-tag" id="modal-track"></span>
+        <span class="level-badge" id="modal-level"></span>
+      </div>
+      <h2 id="modal-title"></h2>
+      <p class="modal-desc" id="modal-desc"></p>
+
+      <div class="modal-grid">
+        <section>
+          <h3>Objective</h3>
+          <p id="modal-objective"></p>
+        </section>
+        <section>
+          <h3>Estimated time</h3>
+          <p id="modal-time"></p>
+        </section>
+        <section>
+          <h3>Skills required</h3>
+          <ul class="tag-list" id="modal-skills"></ul>
+        </section>
+        <section>
+          <h3>Tools that may be used</h3>
+          <ul class="tag-list" id="modal-tools"></ul>
+        </section>
+      </div>
+
+      <section class="modal-block">
+        <h3>What you need to produce</h3>
+        <ul class="check-list" id="modal-produce"></ul>
+      </section>
+
+      <section class="modal-block modal-result">
+        <h3>Expected result</h3>
+        <p id="modal-result"></p>
+      </section>
+
+      <div class="modal-actions">
+        <a href="https://forms.gle/8EbdSy5ttGfLZfjv5" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Apply for the internship <span class="sr-only">(opens in a new tab)</span></a>
+        <button type="button" class="btn btn-outline" id="modal-close-2">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ FOOTER (same as other pages) ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand brand-footer">
+          <img src="images/techbridge-logo.png" alt="TechBridge logo" width="40" height="40">
+          <span class="brand-text">
+            <span class="brand-name">TechBridge</span>
+            <span class="brand-sub">by Baselink Services Limited</span>
+          </span>
+        </a>
+        <p class="footer-tagline">Bridging Learning to Real-World Experience</p>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Explore</h3>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="programs.html">Programs</a></li>
+          <li><a href="tasks.html">Internship Tasks</a></li>
+          <li><a href="roadmap.html">Internship Roadmap</a></li>
+          <li><a href="challenges.html">Challenge Hub</a></li>
+          <li><a href="#apply">Apply</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Programs</h3>
+        <ul class="footer-links">
+          <li><a href="programs.html#data-analytics">Data Analytics</a></li>
+          <li><a href="programs.html#web-development">Web Development</a></li>
+          <li><a href="index.html#internship">30-Day Practical Internship</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Contact</h3>
+        <ul class="footer-links">
+          <li><a href="mailto:techbridgebaslink@gmail.com">techbridgebaslink@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/company/techbridge-services/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="https://www.instagram.com/techbridgeserves" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://www.facebook.com/p/Baselink-Services-100066771475783/" target="_blank" rel="noopener noreferrer">Facebook (Baselink Services)</a></li>
+          <li><a href="https://chat.whatsapp.com/FqpBvYS4oaK32cXDxc8JIS" target="_blank" rel="noopener noreferrer">WhatsApp Community</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; 2026 TechBridge by Baselink Services Limited. All rights reserved.</p>
+      <a href="#main" class="back-top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script src="challenges.js"></script>
+</body>
+</html>

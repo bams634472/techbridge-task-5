@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internship Roadmap | TechBridge</title>
+  <meta name="description" content="Choose a TechBridge internship track, Data Analytics or Web Development, and see its complete 8-task journey across 30 days.">
+  <link rel="icon" href="images/techbridge-logo.png" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ============ HEADER / NAVIGATION (same as other pages) ============ -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand" aria-label="TechBridge home">
+        <img src="images/techbridge-logo.png" alt="TechBridge logo" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-name">TechBridge</span>
+          <span class="brand-sub">by Baselink Services Limited</span>
+        </span>
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu">
+      <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
+        <span></span>
+      </label>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="programs.html">Programs</a></li>
+          <li><a href="tasks.html">Internship Tasks</a></li>
+          <li><a href="roadmap.html" class="active" aria-current="page">Roadmap</a></li>
+          <li><a href="challenges.html">Challenges</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="#apply" class="btn btn-primary btn-sm">Apply Now</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ PAGE HERO ============ -->
+    <section class="page-hero tasks-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="index.html">Home</a></li>
+            <li aria-current="page">Internship Roadmap</li>
+          </ol>
+        </nav>
+
+        <p class="eyebrow eyebrow-light">30-Day Practical Internship</p>
+        <h1>What will you actually do? <span class="highlight">Pick a track and see.</span></h1>
+        <p class="lead">
+          The TechBridge internship is a 30-day practical internship made up of 8 hands-on tasks.
+          Choose a track below to see its complete journey, from the first task on Day 1 to the
+          final project on Day 26.
+        </p>
+
+        <!-- 30-day ruler: same days for both tracks -->
+        <div class="day-ruler" aria-label="When each task is introduced across the 30 days">
+          <div class="ruler-track" aria-hidden="true"></div>
+          <ol class="ruler-marks">
+            <li style="--day: 1"><a href="#rm-task-1"><span class="mark-dot">1</span><span class="mark-day">Day 1</span></a></li>
+            <li style="--day: 4"><a href="#rm-task-2"><span class="mark-dot">2</span><span class="mark-day">Day 4</span></a></li>
+            <li style="--day: 8"><a href="#rm-task-3"><span class="mark-dot">3</span><span class="mark-day">Day 8</span></a></li>
+            <li style="--day: 11"><a href="#rm-task-4"><span class="mark-dot">4</span><span class="mark-day">Day 11</span></a></li>
+            <li style="--day: 15"><a href="#rm-task-5"><span class="mark-dot">5</span><span class="mark-day">Day 15</span></a></li>
+            <li style="--day: 19"><a href="#rm-task-6"><span class="mark-dot">6</span><span class="mark-day">Day 19</span></a></li>
+            <li style="--day: 22"><a href="#rm-task-7"><span class="mark-dot">7</span><span class="mark-day">Day 22</span></a></li>
+            <li style="--day: 26"><a href="#rm-task-8"><span class="mark-dot">8</span><span class="mark-day">Day 26</span></a></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INTERACTIVE ROADMAP ============ -->
+    <section class="section section-alt" id="roadmap-section">
+      <div class="container roadmap" id="roadmap" data-track="data">
+
+        <div class="section-head">
+          <p class="eyebrow">Choose your track</p>
+          <h2>Two tracks, one 30-day journey</h2>
+        </div>
+
+        <!-- Track selection -->
+        <div class="track-tabs" role="tablist" aria-label="Choose your internship track">
+          <button type="button" class="track-tab" role="tab" id="tab-data" data-track="data"
+                  aria-selected="true" aria-controls="roadmap-panel">
+            <span class="track-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="track-tab-text"><strong>Data Analytics</strong><small>Working with data and extracting insights</small></span>
+          </button>
+          <button type="button" class="track-tab" role="tab" id="tab-web" data-track="web"
+                  aria-selected="false" aria-controls="roadmap-panel" tabindex="-1">
+            <span class="track-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="track-tab-text"><strong>Web Development</strong><small>Designing and building websites and web applications</small></span>
+          </button>
+        </div>
+
+        <!-- Currently viewing -->
+        <div class="viewing" aria-live="polite">
+          <p class="viewing-label">Currently viewing</p>
+          <p class="viewing-name" id="viewing-name">DATA ANALYTICS</p>
+          <p class="viewing-meta" id="viewing-meta">8 tasks · 30-Day Practical Internship</p>
+        </div>
+
+        <!-- Difficulty progression strip (filled by JavaScript) -->
+        <div class="difficulty-block">
+          <p class="difficulty-title">Difficulty progression</p>
+          <div class="difficulty-strip" id="difficulty-strip" aria-hidden="true"></div>
+          <ul class="difficulty-legend" aria-label="Difficulty levels">
+            <li><span class="swatch sw-1"></span>Beginner</li>
+            <li><span class="swatch sw-2"></span>Beginner → Intermediate</li>
+            <li><span class="swatch sw-3"></span>Intermediate</li>
+          </ul>
+        </div>
+
+        <!-- Tasks for the selected track (filled by JavaScript) -->
+        <div id="roadmap-panel" role="tabpanel" aria-labelledby="tab-data" tabindex="-1">
+          <ol class="task-timeline" id="roadmap-list"></ol>
+          <noscript><p class="noscript-note">Please turn on JavaScript to choose a track and see its tasks.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APPLY CTA ============ -->
+    <section id="apply" class="section cta-section cta-after-alt">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <p class="eyebrow eyebrow-light">Start your journey</p>
+            <h2>Found your track? Apply today.</h2>
+            <p>Apply for the TechBridge 30-Day Practical Internship. Participants who complete it successfully and perform well may receive a recommendation letter.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="https://forms.gle/8EbdSy5ttGfLZfjv5" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
+              Apply for TechBridge Internship
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <a href="challenges.html" class="btn btn-ghost">Try the Challenge Hub →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER (same as other pages) ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand brand-footer">
+          <img src="images/techbridge-logo.png" alt="TechBridge logo" width="40" height="40">
+          <span class="brand-text">
+            <span class="brand-name">TechBridge</span>
+            <span class="brand-sub">by Baselink Services Limited</span>
+          </span>
+        </a>
+        <p class="footer-tagline">Bridging Learning to Real-World Experience</p>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Explore</h3>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="programs.html">Programs</a></li>
+          <li><a href="tasks.html">Internship Tasks</a></li>
+          <li><a href="roadmap.html">Internship Roadmap</a></li>
+          <li><a href="challenges.html">Challenge Hub</a></li>
+          <li><a href="#apply">Apply</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Programs</h3>
+        <ul class="footer-links">
+          <li><a href="programs.html#data-analytics">Data Analytics</a></li>
+          <li><a href="programs.html#web-development">Web Development</a></li>
+          <li><a href="index.html#internship">30-Day Practical Internship</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Contact</h3>
+        <ul class="footer-links">
+          <li><a href="mailto:techbridgebaslink@gmail.com">techbridgebaslink@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/company/techbridge-services/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="https://www.instagram.com/techbridgeserves" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://www.facebook.com/p/Baselink-Services-100066771475783/" target="_blank" rel="noopener noreferrer">Facebook (Baselink Services)</a></li>
+          <li><a href="https://chat.whatsapp.com/FqpBvYS4oaK32cXDxc8JIS" target="_blank" rel="noopener noreferrer">WhatsApp Community</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; 2026 TechBridge by Baselink Services Limited. All rights reserved.</p>
+      <a href="#main" class="back-top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
