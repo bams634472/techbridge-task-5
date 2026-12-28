@@ -1736,3 +1736,46 @@ body.modal-open { overflow: hidden; }
   .backend-grid { grid-template-columns: 1fr; }
   .toast { bottom: 16px; }
 }
+
+/* =========================================================
+   TASK 7 — API-connected dashboard
+   ========================================================= */
+.status-pill[data-state="unknown"] { background: rgba(255,255,255,.2); color: #fff; }
+
+.tracker-right { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.backend-status { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(11,30,63,.15); font-size: .85rem; color: var(--navy-800); }
+.backend-status .dot { width: 10px; height: 10px; border-radius: 50%; background: #9aa3b2; }
+.backend-status[data-state="connected"] .dot { background: #1fae5b; box-shadow: 0 0 0 3px rgba(31,174,91,.2); }
+.backend-status[data-state="offline"] .dot { background: #d93a3a; box-shadow: 0 0 0 3px rgba(217,58,58,.2); }
+.backend-status[data-state="offline"] strong { color: #b42323; }
+.backend-status[data-state="connected"] strong { color: #14803f; }
+
+.state-box { text-align: center; padding: 40px 20px; border: 1px dashed rgba(11,30,63,.25); border-radius: 16px; background: #fff; margin-bottom: 24px; }
+.state-box[hidden] { display: none; }
+.state-box p { margin: 6px 0; }
+.state-box h3 { margin: 0 0 6px; }
+.state-box.is-error { border-style: solid; border-color: #e8b4b4; background: #fff6f5; }
+.state-box.is-error h3 { color: #b42323; }
+.state-box .state-hint { font-size: .88rem; opacity: .8; }
+.state-box .btn { margin-top: 12px; }
+.spinner { width: 34px; height: 34px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid rgba(11,30,63,.15); border-top-color: var(--teal); animation: tb-spin .8s linear infinite; }
+@keyframes tb-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+body.is-busy { cursor: progress; }
+body.is-busy .dtask-actions .btn { opacity: .6; pointer-events: none; }
+[aria-busy="true"] { opacity: .65; }
+
+/* API documentation */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 24px; font-family: var(--font-head); font-weight: 600; font-size: .9rem; }
+.flow span { padding: 8px 14px; border-radius: 10px; background: var(--navy-800); color: #fff; }
+.flow i { font-style: normal; color: var(--teal); }
+.table-scroll { overflow-x: auto; border: 1px solid rgba(11,30,63,.12); border-radius: 14px; background: #fff; }
+.api-table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+.api-table th, .api-table td { padding: 12px 16px; border-bottom: 1px solid rgba(11,30,63,.08); vertical-align: top; }
+.api-table thead th { background: var(--navy-800); color: #fff; font-family: var(--font-head); font-size: .85rem; }
+.api-table tbody tr:last-child td { border-bottom: 0; }
+.api-table code, .api-note code, .state-box code { background: rgba(11,30,63,.07); padding: 2px 6px; border-radius: 6px; font-size: .88em; }
+.verb { display: inline-block; padding: 3px 10px; border-radius: 6px; font-family: var(--font-head); font-weight: 700; font-size: .78rem; color: #fff; }
+.verb-get { background: #1d7be0; } .verb-put { background: #d9730d; } .verb-post { background: #14803f; }
+.api-note { margin-top: 14px; font-size: .9rem; }

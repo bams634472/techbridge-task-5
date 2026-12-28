@@ -69,7 +69,7 @@
               </p>
               <p class="status-line">
                 Internship Status:
-                <span class="status-pill" id="internship-status" data-state="in-progress">In Progress</span>
+                <span class="status-pill" id="internship-status" data-state="unknown">Loading…</span>
               </p>
               <p class="sample-note">Sample intern profile for demonstration.</p>
             </div>
@@ -78,7 +78,7 @@
           <!-- Current task (filled by JavaScript) -->
           <aside class="current-card" aria-labelledby="current-heading">
             <p class="current-label" id="current-heading">Current task</p>
-            <div id="current-task"></div>
+            <div id="current-task"><p class="current-desc">Loading…</p></div>
           </aside>
         </div>
       </div>
@@ -95,29 +95,29 @@
         <div class="progress-panel">
           <div class="stat-row">
             <div class="stat-card">
-              <span class="stat-num" id="stat-total">8</span>
+              <span class="stat-num" id="stat-total">–</span>
               <span class="stat-label">Total tasks</span>
             </div>
             <div class="stat-card stat-done">
-              <span class="stat-num" id="stat-completed">0</span>
+              <span class="stat-num" id="stat-completed">–</span>
               <span class="stat-label">Completed</span>
             </div>
             <div class="stat-card stat-left">
-              <span class="stat-num" id="stat-remaining">0</span>
+              <span class="stat-num" id="stat-remaining">–</span>
               <span class="stat-label">Remaining</span>
             </div>
           </div>
 
           <div class="progress-main">
             <div class="progress-top">
-              <p class="progress-count"><strong id="progress-count">0 / 8</strong> tasks completed</p>
-              <p class="progress-percent" id="progress-percent">0%</p>
+              <p class="progress-count"><strong id="progress-count">– / –</strong> tasks completed</p>
+              <p class="progress-percent" id="progress-percent">–</p>
             </div>
             <div class="bigbar" id="progress-bar" role="progressbar" aria-label="Overall internship progress"
                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <span id="progress-fill"></span>
             </div>
-            <p class="progress-remaining" id="progress-remaining">8 tasks remaining</p>
+            <p class="progress-remaining" id="progress-remaining">Waiting for the backend…</p>
             <p class="celebrate" id="celebrate" hidden>🎉 All 8 tasks completed. Congratulations on finishing the internship tasks!</p>
           </div>
         </div>
@@ -130,7 +130,7 @@
         <div class="section-head">
           <p class="eyebrow">Task tracker</p>
           <h2>Your 8 internship tasks</h2>
-          <p>Start a task, mark it as completed, or open it to see the details. Your progress is saved in this browser.</p>
+          <p>Tasks are loaded from the TechBridge API. Start a task, mark it as completed, or open it to see the details.</p>
         </div>
 
         <div class="tracker-bar">
@@ -140,7 +140,18 @@
             <button type="button" class="ch-chip" data-filter="in-progress" aria-pressed="false">In Progress <span class="chip-count" data-count="in-progress">0</span></button>
             <button type="button" class="ch-chip" data-filter="not-started" aria-pressed="false">Not Started <span class="chip-count" data-count="not-started">0</span></button>
           </div>
-          <button type="button" class="reset-btn" id="reset-progress">Reset progress</button>
+          <div class="tracker-right">
+            <p class="backend-status" id="backend-status" data-state="checking" role="status">
+              <span class="dot" aria-hidden="true"></span>Backend Status: <strong id="backend-status-text">Checking…</strong>
+            </p>
+            <button type="button" class="reset-btn" id="reset-progress">Reset progress</button>
+          </div>
+        </div>
+
+        <!-- Loading and error messages -->
+        <div class="state-box" id="task-state" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading tasks...</p>
         </div>
 
         <div class="task-grid" id="task-grid"></div>
@@ -188,6 +199,34 @@
 
         <div class="tech-panel" id="tech-panel" role="tabpanel" aria-labelledby="tech-tab-nextjs" tabindex="0" aria-live="polite"></div>
         <noscript><p class="noscript-note">Please turn on JavaScript to use the technology explorer.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ API DOCUMENTATION ============ -->
+    <section class="section" id="api-docs">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Task 7 · REST API</p>
+          <h2>How this dashboard gets its data</h2>
+          <p>The dashboard (frontend) uses <code>fetch()</code> to ask a Node.js + Express server (backend) for tasks. The server answers with JSON.</p>
+        </div>
+        <div class="flow" aria-label="Frontend to backend flow">
+          <span>Dashboard</span><i aria-hidden="true">→</i><span>fetch()</span><i aria-hidden="true">→</i><span>REST API</span><i aria-hidden="true">→</i><span>Express</span><i aria-hidden="true">→</i><span>Task data</span>
+        </div>
+        <div class="table-scroll">
+          <table class="api-table">
+            <caption class="sr-only">TechBridge Task Management API endpoints</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><span class="verb verb-get">GET</span></td><td><code>/api/tasks</code></td><td>Get all tasks. The dashboard uses it to build the task cards.</td></tr>
+              <tr><td><span class="verb verb-get">GET</span></td><td><code>/api/tasks/:id</code></td><td>Get one task, for example <code>/api/tasks/3</code>. Used by <strong>View Task</strong>.</td></tr>
+              <tr><td><span class="verb verb-put">PUT</span></td><td><code>/api/tasks/:id</code></td><td>Update a task's status. Send <code>{ "status": "completed" }</code>. Used by <strong>Mark as Completed</strong>.</td></tr>
+              <tr><td><span class="verb verb-post">POST</span></td><td><code>/api/tasks/reset</code></td><td>Put all tasks back to their starting status. Used by <strong>Reset progress</strong>.</td></tr>
+              <tr><td><span class="verb verb-get">GET</span></td><td><code>/api/health</code></td><td>Check the server is running. Used by the <strong>Backend Status</strong> indicator.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="api-note">Valid statuses: <code>completed</code>, <code>in-progress</code>, <code>not-started</code>. Unknown tasks return <code>404</code> and invalid statuses return <code>400</code>.</p>
       </div>
     </section>
   </main>

@@ -1,7 +1,6 @@
 /* =========================================================
-   TechBridge — Intern Dashboard (Task 6)
-   Plain JavaScript. Task cards, progress, filters, the details
-   modal and the Technology Explorer are all built from data.
+   TechBridge — Intern Dashboard (Task 7: connected to the API)
+   Tasks now come from the Node.js + Express backend using fetch().
    ========================================================= */
 
 // ---------- Constants ----------
@@ -15,31 +14,14 @@ const statusLabels = {
   "not-started": "Not Started"
 };
 
-const STORAGE_KEY = "techbridge-dashboard-progress";
-const CHALLENGE_COUNT = 8;   // number of challenges in the Task 5 Challenge Hub
+const CHALLENGE_COUNT = 8;   // number of challenges in the Challenge Hub (Task 5)
+const HEALTH_CHECK_MS = 6000;
 
-// ---------- DATA: the 8 internship tasks (array of objects) ----------
-// Sample intern: Web Development track. Days and descriptions are the official ones.
-const defaultTasks = [
-  { number: 1, title: "Build the TechBridge Homepage", day: 1, difficulty: "Beginner",
-    description: "Create the first version of the TechBridge website using HTML and CSS.", status: COMPLETED },
-  { number: 2, title: "Build the TechBridge Programs Experience", day: 4, difficulty: "Beginner",
-    description: "Create a Programs experience presenting TechBridge's available learning programs.", status: COMPLETED },
-  { number: 3, title: "Build the Internship Tasks Experience", day: 8, difficulty: "Beginner → Intermediate",
-    description: "Create an interface that presents the TechBridge internship tasks and helps users understand the internship journey.", status: COMPLETED },
-  { number: 4, title: "Build an Interactive Internship Roadmap", day: 11, difficulty: "Beginner → Intermediate",
-    description: "Use JavaScript to allow visitors to switch between the Data Analytics and Web Development internship tracks.", status: IN_PROGRESS },
-  { number: 5, title: "Build the Intern Registration Experience", day: 15, difficulty: "Intermediate",
-    description: "Create a professional registration and onboarding interface for TechBridge interns.", status: NOT_STARTED },
-  { number: 6, title: "Build the Task Submission System", day: 19, difficulty: "Intermediate",
-    description: "Create an interface through which interns can prepare and submit their task work.", status: NOT_STARTED },
-  { number: 7, title: "Build the Intern Dashboard", day: 22, difficulty: "Intermediate",
-    description: "Create a dashboard where an intern can view their profile, progress, tasks and submissions.", status: NOT_STARTED },
-  { number: 8, title: "Build the Complete TechBridge Internship Platform", day: 26, difficulty: "Intermediate",
-    description: "Combine the different components created during the internship into a complete TechBridge platform.", status: NOT_STARTED }
-];
+// When the page is served by Express (port 3000) the API is on the same address.
+// If the page is opened another way (Live Server, a file), call the backend directly.
+const API_BASE = window.location.port === "3000" ? "" : "http://localhost:3000";
 
-// ---------- DATA: Modern Web Technologies (objects) ----------
+// ---------- DATA: Modern Web Technologies (static content) ----------
 const technologies = {
   nextjs: {
     name: "Next.js",
@@ -65,7 +47,7 @@ const technologies = {
   backend: {
     name: "Backend Development",
     summary: "Backend development is the part of a website that runs on a server, out of the user's sight.",
-    details: "The backend stores data in databases, handles logins and applies the rules of the application. The frontend (what the user sees in the browser) connects to it by sending requests, usually to an API, and the backend sends back data, often as JSON, for the frontend to display.",
+    details: "The backend stores data in databases, handles logins and applies the rules of the application. The frontend (what the user sees in the browser) connects to it by sending requests, usually to an API, and the backend sends back data, often as JSON, for the frontend to display. This dashboard now works exactly like that.",
     usedFor: ["Saving and loading data", "User accounts and logins", "Processing forms and submissions", "Providing APIs for the frontend"],
     url: "https://developer.mozilla.org/en-US/docs/Learn/Server-side",
     technologies: [
@@ -80,42 +62,51 @@ const technologies = {
 };
 
 // ---------- Variables (state) ----------
-let tasks = loadTasks();
+let tasks = [];                 // filled from the API
+let tasksLoaded = false;
 let currentFilter = "all";
 let openTaskNumber = null;
 let lastTrigger = null;
 let toastTimer = null;
+let requestInProgress = false;  // stops double-clicks while a request is running
 
 // ---------- Page elements ----------
 const grid = document.getElementById("task-grid");
 const emptyEl = document.getElementById("task-empty");
+const stateBox = document.getElementById("task-state");
 const modal = document.getElementById("task-modal");
 const toast = document.getElementById("toast");
+const backendStatus = document.getElementById("backend-status");
+const backendStatusText = document.getElementById("backend-status-text");
 
-// ---------- Saving and loading progress (Local Storage) ----------
-function loadTasks() {
-  const fresh = defaultTasks.map(function (task) { return Object.assign({}, task); });
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved) && saved.length === fresh.length) {
-      const valid = saved.every(function (s) { return statusLabels[s]; });
-      if (valid) {
-        fresh.forEach(function (task, i) { task.status = saved[i]; });
-      }
-    }
-  } catch (error) {
-    // Storage unavailable: the dashboard still works, it just won't remember progress.
+// =========================================================
+// API helpers
+// =========================================================
+
+// Send a request to the backend and return the JSON it sends back.
+async function apiRequest(path, options) {
+  const settings = Object.assign({ headers: { "Content-Type": "application/json" } }, options);
+  const response = await fetch(API_BASE + path, settings);   // rejects if the server can't be reached
+
+  let data = null;
+  try { data = await response.json(); } catch (error) { /* no JSON body */ }
+
+  if (!response.ok) {
+    const message = data && data.error ? data.error : "Request failed (" + response.status + ")";
+    throw new Error(message);
   }
-  return fresh;
+  return data;
 }
 
-function saveTasks() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks.map(function (t) { return t.status; })));
-  } catch (error) { /* ignore */ }
+function setBackendStatus(state) {
+  const labels = { connected: "Connected", offline: "Offline", checking: "Checking…" };
+  backendStatus.setAttribute("data-state", state);
+  backendStatusText.textContent = labels[state];
 }
 
-// ---------- Small helpers ----------
+// =========================================================
+// Small helpers
+// =========================================================
 function countByStatus(status) {
   return tasks.filter(function (task) { return task.status === status; }).length;
 }
@@ -130,8 +121,8 @@ function getLevel(difficulty) {
   return 3;
 }
 
-function findTask(number) {
-  return tasks.find(function (task) { return task.number === number; });
+function findTask(id) {
+  return tasks.find(function (task) { return task.id === id; });
 }
 
 function getCurrentTask() {
@@ -144,15 +135,96 @@ function showToast(message) {
   toast.textContent = message;
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { toast.hidden = true; }, 3200);
+  toastTimer = setTimeout(function () { toast.hidden = true; }, 3600);
 }
 
-// ---------- Progress section ----------
+// =========================================================
+// Loading and error states
+// =========================================================
+function showLoading() {
+  stateBox.hidden = false;
+  stateBox.className = "state-box";
+  stateBox.innerHTML = '<div class="spinner" aria-hidden="true"></div><p>Loading tasks...</p>';
+  grid.hidden = true;
+  emptyEl.hidden = true;
+}
+
+function showLoadError() {
+  stateBox.hidden = false;
+  stateBox.className = "state-box is-error";
+  stateBox.innerHTML =
+    "<h3>Unable to load tasks.</h3>" +
+    "<p>Please check your connection or try again.</p>" +
+    '<p class="state-hint">Make sure the backend is running: <code>npm start</code> inside the <code>backend</code> folder.</p>' +
+    '<button type="button" class="btn btn-primary btn-sm" id="retry-load">Try again</button>';
+  grid.hidden = true;
+  emptyEl.hidden = true;
+  document.getElementById("retry-load").addEventListener("click", loadTasks);
+}
+
+function hideState() {
+  stateBox.hidden = true;
+}
+
+// =========================================================
+// Loading the tasks from the API
+// =========================================================
+async function loadTasks() {
+  showLoading();
+  setBackendStatus("checking");
+  try {
+    tasks = await apiRequest("/api/tasks");
+    tasksLoaded = true;
+    setBackendStatus("connected");
+    hideState();
+    refreshAll();
+  } catch (error) {
+    tasks = [];
+    tasksLoaded = false;
+    setBackendStatus("offline");
+    showLoadError();
+    updateProgress();
+    updateWelcome();
+  }
+}
+
+// Check the backend every few seconds. If it comes back, load the tasks again.
+async function checkBackend() {
+  try {
+    await apiRequest("/api/health");
+    setBackendStatus("connected");
+    if (!tasksLoaded) { loadTasks(); }
+  } catch (error) {
+    setBackendStatus("offline");
+  }
+}
+
+// =========================================================
+// Progress section
+// =========================================================
 function updateProgress() {
   const total = tasks.length;
   const done = countByStatus(COMPLETED);
   const remaining = total - done;
-  const percent = (done / total) * 100;
+  const percent = total === 0 ? 0 : (done / total) * 100;
+  const bar = document.getElementById("progress-bar");
+
+  if (!tasksLoaded) {
+    // No data yet: show dashes instead of misleading zeros
+    ["stat-total", "stat-completed", "stat-remaining"].forEach(function (id) {
+      document.getElementById(id).textContent = "–";
+    });
+    document.getElementById("progress-count").textContent = "– / –";
+    document.getElementById("progress-percent").textContent = "–";
+    document.getElementById("progress-remaining").textContent = "Waiting for the backend…";
+    document.getElementById("progress-fill").style.width = "0%";
+    bar.setAttribute("aria-valuenow", 0);
+    document.getElementById("celebrate").hidden = true;
+    ["all", COMPLETED, IN_PROGRESS, NOT_STARTED].forEach(function (key) {
+      document.querySelector('[data-count="' + key + '"]').textContent = "–";
+    });
+    return;
+  }
 
   document.getElementById("stat-total").textContent = total;
   document.getElementById("stat-completed").textContent = done;
@@ -162,26 +234,32 @@ function updateProgress() {
   document.getElementById("progress-remaining").textContent =
     remaining + (remaining === 1 ? " task remaining" : " tasks remaining");
   document.getElementById("progress-fill").style.width = percent + "%";
-
-  const bar = document.getElementById("progress-bar");
   bar.setAttribute("aria-valuenow", Math.round(percent));
   bar.setAttribute("aria-valuetext", formatPercent(percent) + " complete");
-
   document.getElementById("celebrate").hidden = done !== total;
 
-  // Filter chip counts
   document.querySelector('[data-count="all"]').textContent = total;
   [COMPLETED, IN_PROGRESS, NOT_STARTED].forEach(function (status) {
     document.querySelector('[data-count="' + status + '"]').textContent = countByStatus(status);
   });
 }
 
-// ---------- Welcome section: internship status + current task ----------
+// =========================================================
+// Welcome section: internship status + current task
+// =========================================================
 function updateWelcome() {
+  const pill = document.getElementById("internship-status");
+  const box = document.getElementById("current-task");
+
+  if (!tasksLoaded) {
+    pill.textContent = "Unavailable";
+    pill.setAttribute("data-state", "unknown");
+    box.innerHTML = '<p class="current-desc">Your current task will appear here once the tasks have loaded.</p>';
+    return;
+  }
+
   const done = countByStatus(COMPLETED);
   const started = countByStatus(IN_PROGRESS);
-  const pill = document.getElementById("internship-status");
-
   let state;
   if (done === tasks.length) {
     state = COMPLETED;
@@ -193,35 +271,35 @@ function updateWelcome() {
   pill.textContent = statusLabels[state];
   pill.setAttribute("data-state", state);
 
-  const box = document.getElementById("current-task");
   const current = getCurrentTask();
-
   if (!current) {
     box.innerHTML =
       '<p class="current-title">All tasks completed</p>' +
-      '<p class="current-desc">You have completed all 8 internship tasks. Well done!</p>' +
+      '<p class="current-desc">You have completed all ' + tasks.length + ' internship tasks. Well done!</p>' +
       '<a href="challenges.html" class="btn btn-primary btn-sm">Keep practising in the Challenge Hub</a>';
     return;
   }
 
   const label = current.status === IN_PROGRESS ? "Continue Task" : "Start Task";
   box.innerHTML =
-    '<p class="current-num">Task ' + current.number + ' · Day ' + current.day + "</p>" +
+    '<p class="current-num">Task ' + current.id + ' · Day ' + current.day + "</p>" +
     '<p class="current-title">' + current.title + "</p>" +
     '<p class="current-desc">' + current.description + "</p>" +
-    '<button type="button" class="btn btn-primary btn-sm" data-action="continue" data-number="' + current.number + '">' + label + "</button>";
+    '<button type="button" class="btn btn-primary btn-sm" data-action="continue" data-number="' + current.id + '">' + label + "</button>";
 }
 
-// ---------- Task cards ----------
+// =========================================================
+// Task cards (built from the API data)
+// =========================================================
 function buttonsFor(task) {
   let html = "";
   if (task.status === NOT_STARTED) {
-    html += '<button type="button" class="btn btn-outline btn-sm" data-action="start" data-number="' + task.number + '">Start Task</button>';
+    html += '<button type="button" class="btn btn-outline btn-sm" data-action="start" data-number="' + task.id + '">Start Task</button>';
   }
   if (task.status !== COMPLETED) {
-    html += '<button type="button" class="btn btn-primary btn-sm" data-action="complete" data-number="' + task.number + '">Mark as Completed</button>';
+    html += '<button type="button" class="btn btn-primary btn-sm" data-action="complete" data-number="' + task.id + '">Mark as Completed</button>';
   } else {
-    html += '<button type="button" class="btn btn-outline btn-sm" data-action="reopen" data-number="' + task.number + '">Undo</button>';
+    html += '<button type="button" class="btn btn-outline btn-sm" data-action="reopen" data-number="' + task.id + '">Undo</button>';
   }
   return html;
 }
@@ -229,25 +307,27 @@ function buttonsFor(task) {
 function createTaskCard(task, index) {
   const card = document.createElement("article");
   card.className = "dtask is-" + task.status;
-  card.id = "dtask-" + task.number;
+  card.id = "dtask-" + task.id;
   card.style.setProperty("--i", index);
 
   card.innerHTML =
     '<div class="dtask-top">' +
-      '<p class="task-num">Task ' + task.number + "</p>" +
+      '<p class="task-num">Task ' + task.id + "</p>" +
       '<span class="task-state state-' + task.status + '">' + statusLabels[task.status] + "</span>" +
     "</div>" +
     "<h3>" + task.title + "</h3>" +
     "<p>" + task.description + "</p>" +
     '<p class="dtask-day">Day ' + task.day + " · " + task.difficulty + "</p>" +
     '<div class="dtask-actions">' +
-      '<button type="button" class="btn btn-ghost-dark btn-sm" data-action="view" data-number="' + task.number + '">View Task<span class="sr-only">: ' + task.title + "</span></button>" +
+      '<button type="button" class="btn btn-ghost-dark btn-sm" data-action="view" data-number="' + task.id + '">View Task<span class="sr-only">: ' + task.title + "</span></button>" +
       buttonsFor(task) +
     "</div>";
   return card;
 }
 
 function renderTasks() {
+  if (!tasksLoaded) { return; }
+
   const visible = tasks.filter(function (task) {
     return currentFilter === "all" || task.status === currentFilter;
   });
@@ -266,34 +346,70 @@ function refreshAll() {
   renderTasks();
 }
 
-// ---------- Changing a task's status ----------
-function setStatus(number, status) {
-  const task = findTask(number);
-  if (!task || task.status === status) { return; }
-  task.status = status;
-  saveTasks();
-  refreshAll();
+// =========================================================
+// Updating a task (PUT /api/tasks/:id)
+// =========================================================
+async function setStatus(id, status) {
+  if (requestInProgress) { return; }
+  requestInProgress = true;
+  document.body.classList.add("is-busy");
 
-  if (status === COMPLETED) {
-    const done = countByStatus(COMPLETED);
-    showToast("Task " + number + " completed. " + done + " of " + tasks.length + " done (" + formatPercent(done / tasks.length * 100) + ").");
-  } else if (status === IN_PROGRESS) {
-    showToast("Task " + number + " is now in progress.");
+  try {
+    const updated = await apiRequest("/api/tasks/" + id, {
+      method: "PUT",
+      body: JSON.stringify({ status: status })
+    });
+
+    // Replace our copy of the task with the one the server sent back
+    tasks = tasks.map(function (task) { return task.id === updated.id ? updated : task; });
+    setBackendStatus("connected");
+    refreshAll();
+
+    if (updated.status === COMPLETED) {
+      const done = countByStatus(COMPLETED);
+      showToast("Task " + id + " completed. " + done + " of " + tasks.length + " done (" + formatPercent(done / tasks.length * 100) + ").");
+    } else if (updated.status === IN_PROGRESS) {
+      showToast("Task " + id + " is now in progress.");
+    }
+    if (openTaskNumber === id) { fillModal(updated); }
+  } catch (error) {
+    if (error instanceof TypeError) {
+      setBackendStatus("offline");
+      showToast("Unable to reach the backend. Your change was not saved.");
+    } else {
+      showToast("Could not update the task: " + error.message);
+    }
+  } finally {
+    requestInProgress = false;
+    document.body.classList.remove("is-busy");
   }
-  if (openTaskNumber === number) { fillModal(task); }
 }
 
-function resetProgress() {
-  tasks = defaultTasks.map(function (task) { return Object.assign({}, task); });
-  saveTasks();
-  currentFilter = "all";
-  updateFilterChips();
-  refreshAll();
-  if (modal.open) { modal.close(); }
-  showToast("Progress reset to the starting example.");
+// POST /api/tasks/reset
+async function resetProgress() {
+  if (requestInProgress) { return; }
+  requestInProgress = true;
+  try {
+    tasks = await apiRequest("/api/tasks/reset", { method: "POST" });
+    tasksLoaded = true;
+    currentFilter = "all";
+    updateFilterChips();
+    setBackendStatus("connected");
+    hideState();
+    refreshAll();
+    if (modal.open) { modal.close(); }
+    showToast("Progress reset to the starting example.");
+  } catch (error) {
+    setBackendStatus("offline");
+    showToast("Unable to reach the backend. Progress was not reset.");
+  } finally {
+    requestInProgress = false;
+  }
 }
 
-// ---------- Filters ----------
+// =========================================================
+// Filters (work on the tasks received from the API)
+// =========================================================
 function updateFilterChips() {
   document.querySelectorAll("#task-filters .ch-chip").forEach(function (chip) {
     chip.setAttribute("aria-pressed", chip.dataset.filter === currentFilter ? "true" : "false");
@@ -306,7 +422,9 @@ function setFilter(filter) {
   renderTasks();
 }
 
-// ---------- View Task (modal) ----------
+// =========================================================
+// View Task: asks the API for ONE task (GET /api/tasks/:id)
+// =========================================================
 function fillModal(task) {
   const status = document.getElementById("tm-status");
   status.textContent = statusLabels[task.status];
@@ -317,7 +435,7 @@ function fillModal(task) {
   levelEl.className = "level-badge lv-" + level;
   levelEl.innerHTML = '<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' + task.difficulty;
 
-  document.getElementById("tm-num").textContent = "Task " + task.number;
+  document.getElementById("tm-num").textContent = "Task " + task.id;
   document.getElementById("tm-title").textContent = task.title;
   document.getElementById("tm-desc").textContent = task.description;
   document.getElementById("tm-day").textContent = "Day " + task.day + " of the 30-day internship";
@@ -326,17 +444,31 @@ function fillModal(task) {
     '<button type="button" class="btn btn-outline btn-sm" data-action="close">Close</button>';
 }
 
-function openTask(number, trigger) {
-  const task = findTask(number);
-  if (!task) { return; }
-  openTaskNumber = number;
-  lastTrigger = trigger || null;
-  fillModal(task);
-  modal.showModal();
-  document.body.classList.add("modal-open");
+async function openTask(id, trigger) {
+  if (requestInProgress) { return; }
+  requestInProgress = true;
+  if (trigger) { trigger.setAttribute("aria-busy", "true"); }
+
+  try {
+    const task = await apiRequest("/api/tasks/" + id);     // GET /api/tasks/3
+    setBackendStatus("connected");
+    openTaskNumber = id;
+    lastTrigger = trigger || null;
+    fillModal(task);
+    modal.showModal();
+    document.body.classList.add("modal-open");
+  } catch (error) {
+    if (error instanceof TypeError) { setBackendStatus("offline"); }
+    showToast("Unable to load the task details. Please try again.");
+  } finally {
+    requestInProgress = false;
+    if (trigger) { trigger.removeAttribute("aria-busy"); }
+  }
 }
 
-// ---------- Technology Explorer ----------
+// =========================================================
+// Technology Explorer
+// =========================================================
 function renderTech(key) {
   const tech = technologies[key];
   if (!tech) { return; }
@@ -358,7 +490,6 @@ function renderTech(key) {
       tech.usedFor.map(function (item) { return "<li>" + item + "</li>"; }).join("") +
     "</ul>";
 
-  // Backend has extra content: popular backend technologies
   if (key === "backend") {
     html += '<h4>Popular backend technologies</h4><div class="backend-grid">' +
       tech.technologies.map(function (t) {
@@ -371,24 +502,24 @@ function renderTech(key) {
   panel.innerHTML = html;
 }
 
-// ---------- Event listeners ----------
-// All task buttons (cards, current-task box and modal) share one handler
+// =========================================================
+// Event listeners
+// =========================================================
 document.addEventListener("click", function (event) {
   const button = event.target.closest("[data-action]");
   if (!button) { return; }
-  const number = Number(button.dataset.number);
+  const id = Number(button.dataset.number);
 
   switch (button.dataset.action) {
-    case "view":     openTask(number, button); break;
-    case "continue": openTask(number, button); break;
-    case "start":    setStatus(number, IN_PROGRESS); break;
-    case "complete": setStatus(number, COMPLETED); break;
-    case "reopen":   setStatus(number, IN_PROGRESS); break;
+    case "view":     openTask(id, button); break;
+    case "continue": openTask(id, button); break;
+    case "start":    setStatus(id, IN_PROGRESS); break;
+    case "complete": setStatus(id, COMPLETED); break;
+    case "reopen":   setStatus(id, IN_PROGRESS); break;
     case "close":    modal.close(); break;
   }
 });
 
-// Filters
 document.getElementById("task-filters").addEventListener("click", function (event) {
   const chip = event.target.closest(".ch-chip");
   if (chip) { setFilter(chip.dataset.filter); }
@@ -396,7 +527,6 @@ document.getElementById("task-filters").addEventListener("click", function (even
 document.getElementById("show-all").addEventListener("click", function () { setFilter("all"); });
 document.getElementById("reset-progress").addEventListener("click", resetProgress);
 
-// Modal: close button, click outside, and cleanup
 document.getElementById("tm-close").addEventListener("click", function () { modal.close(); });
 modal.addEventListener("click", function (event) {
   if (event.target === modal) { modal.close(); }
@@ -407,7 +537,6 @@ modal.addEventListener("close", function () {
   if (lastTrigger && document.contains(lastTrigger)) { lastTrigger.focus(); }
 });
 
-// Technology tabs (click + arrow keys)
 const techTabs = Array.from(document.querySelectorAll(".tech-tab"));
 techTabs.forEach(function (tab, index) {
   tab.addEventListener("click", function () { renderTech(tab.dataset.tech); });
@@ -422,7 +551,12 @@ techTabs.forEach(function (tab, index) {
   });
 });
 
-// ---------- Start ----------
+// =========================================================
+// Start
+// =========================================================
 document.getElementById("hub-count").textContent = CHALLENGE_COUNT;
-refreshAll();
 renderTech("nextjs");
+updateProgress();
+updateWelcome();
+loadTasks();
+setInterval(checkBackend, HEALTH_CHECK_MS);
