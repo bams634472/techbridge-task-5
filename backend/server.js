@@ -17,7 +17,7 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT || 7000;
+const PORT = process.env.PORT || 3000;
 
 const DATA_FILE = path.join(__dirname, "data", "tasks.json");
 const FRONTEND_DIR = path.join(__dirname, "..", "frontend");

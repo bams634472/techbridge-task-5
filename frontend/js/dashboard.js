@@ -17,9 +17,11 @@ const statusLabels = {
 const CHALLENGE_COUNT = 8;   // number of challenges in the Challenge Hub (Task 5)
 const HEALTH_CHECK_MS = 6000;
 
-// When the page is served by Express (port 3000) the API is on the same address.
-// If the page is opened another way (Live Server, a file), call the backend directly.
-const API_BASE = window.location.port === "3000" ? "" : "http://localhost:3000";
+// Use the page's origin when deployed; local static previews call the local API.
+const isLocalPreview = window.location.protocol === "file:"
+  || (["localhost", "127.0.0.1"].includes(window.location.hostname)
+    && window.location.port !== "3000");
+const API_BASE = isLocalPreview ? "http://localhost:3000" : "";
 
 // ---------- DATA: Modern Web Technologies (static content) ----------
 const technologies = {
